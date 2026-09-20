@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A visual research brief on nitrogen, iron, and rice cultivation in India." />
+  <title>Field Notes | Nitrogen, Iron & Rice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #17251f;
+      --muted: #64736b;
+      --paper: #f5f1e8;
+      --paper-deep: #ebe4d6;
+      --white: #fffdf8;
+      --leaf: #1d5b45;
+      --leaf-light: #dce9d4;
+      --ochre: #d68b2d;
+      --line: rgba(23, 37, 31, .15);
+      --serif: 'Fraunces', Georgia, serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+    a { color: inherit; }
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 18px 5vw; border-bottom: 1px solid var(--line); background: rgba(245, 241, 232, .92); backdrop-filter: blur(14px); }
+    .brand { display: flex; gap: 12px; align-items: center; color: var(--leaf); font-weight: 700; letter-spacing: .04em; }
+    .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--leaf); border-radius: 50%; font-family: var(--serif); font-size: 18px; }
+    .nav { display: flex; gap: 24px; color: var(--muted); font-size: 13px; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { color: var(--leaf); }
+    .wrap { width: min(1160px, 90vw); margin: 0 auto; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 8vw; align-items: end; padding: 100px 0 92px; border-bottom: 1px solid var(--line); }
+    .eyebrow, .kicker { color: var(--ochre); font: 500 12px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; }
+    h1 { max-width: 760px; margin: 18px 0 24px; font-size: clamp(48px, 7vw, 92px); line-height: .94; letter-spacing: -.05em; }
+    .hero-lede { max-width: 610px; margin: 0; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .hero-note { padding: 24px; border-left: 3px solid var(--ochre); background: var(--white); box-shadow: 12px 12px 0 var(--leaf-light); }
+    .hero-note strong { display: block; margin-bottom: 9px; font-family: var(--serif); font-size: 24px; }
+    .hero-note p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+    .stat { padding: 28px 18px 28px 0; }
+    .stat + .stat { padding-left: 24px; border-left: 1px solid var(--line); }
+    .stat-value { display: block; color: var(--leaf); font: 600 34px var(--serif); }
+    .stat-label { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    section { padding: 90px 0; }
+    .section-heading { display: grid; grid-template-columns: .55fr 1fr; gap: 8vw; align-items: start; margin-bottom: 42px; }
+    h2 { margin: 10px 0 0; font-size: clamp(34px, 4vw, 56px); line-height: 1; letter-spacing: -.04em; }
+    .section-intro { max-width: 590px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+    .concepts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .concept { padding: 28px; border: 1px solid var(--line); background: var(--white); }
+    .concept:nth-child(2) { border-top: 4px solid var(--ochre); }
+    .concept:nth-child(1) { border-top: 4px solid var(--leaf); }
+    .concept h3 { margin: 0 0 14px; font-size: 28px; }
+    .concept p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 14px; }
+    .concept ul { margin: 20px 0 0; padding: 0; list-style: none; color: var(--ink); font-size: 13px; line-height: 1.8; }
+    .concept li { padding-left: 18px; position: relative; }
+    .concept li::before { position: absolute; left: 0; color: var(--ochre); content: '—'; }
+    .gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .figure { margin: 0; padding: 10px; background: var(--white); border: 1px solid var(--line); cursor: zoom-in; transition: transform .25s ease, box-shadow .25s ease; }
+    .figure:hover { transform: translateY(-4px); box-shadow: 8px 8px 0 var(--leaf-light); }
+    .figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--paper-deep); }
+    .figure figcaption { padding: 15px 8px 8px; }
+    .figure strong { display: block; margin-bottom: 5px; font-family: var(--serif); font-size: 19px; }
+    .figure span { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .figure-wide { grid-column: span 7; }
+    .figure-tall { grid-column: span 5; }
+    .figure-half { grid-column: span 6; }
+    .figure-full { grid-column: span 12; }
+    .figure-full img { aspect-ratio: 16 / 7; object-fit: contain; }
+    .callout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; padding: 36px; background: var(--leaf); color: var(--white); }
+    .callout h3 { margin: 0; font-size: 32px; }
+    .callout p { margin: 0; color: #d8e7db; font-size: 14px; line-height: 1.7; }
+    .action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .action { padding: 24px 0; border-top: 2px solid var(--leaf); }
+    .action:nth-child(2) { border-color: var(--ochre); }
+    .action:nth-child(3) { border-color: #8d9d9b; }
+    .action-number { color: var(--ochre); font: 500 12px var(--mono); }
+    .action h3 { margin: 15px 0 10px; font-size: 22px; }
+    .action p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .sources { display: grid; grid-template-columns: 1fr .9fr; gap: 8vw; padding: 58px 0 90px; border-top: 1px solid var(--line); }
+    .sources h2 { font-size: 38px; }
+    .source-list { margin: 0; padding: 0; list-style: none; }
+    .source-list li { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .source-list a { color: var(--leaf); font-weight: 600; }
+    footer { padding: 22px 5vw; background: var(--ink); color: #c8d3c9; font-size: 12px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; width: min(1160px, 90vw); margin: auto; }
+    .modal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 5vw; background: rgba(10, 20, 16, .86); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .modal.open { opacity: 1; pointer-events: auto; }
+    .modal img { max-width: min(1100px, 95vw); max-height: 85vh; object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+    .modal button { position: fixed; top: 24px; right: 28px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: white; padding: 10px 14px; cursor: pointer; font: 500 12px var(--mono); }
+    .page-menu { position: fixed; top: 18px; left: 18px; z-index: 50; color: var(--white); }
+    .page-menu-toggle { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #6d987d; border-radius: 10px; background: var(--ink); color: var(--white); cursor: pointer; font: 500 12px var(--mono); box-shadow: 0 8px 18px rgba(23, 37, 31, .18); }
+    .page-menu-toggle:hover, .page-menu-toggle[aria-expanded="true"] { background: var(--leaf); }
+    .page-menu-chevron { font-size: 13px; transition: transform .2s; }
+    .page-menu-toggle[aria-expanded="true"] .page-menu-chevron { transform: rotate(180deg); }
+    .page-menu-links { min-width: 185px; margin-top: 8px; padding: 7px; border: 1px solid var(--leaf-light); border-radius: 10px; background: var(--white); box-shadow: 0 12px 28px rgba(23, 37, 31, .18); }
+    .page-menu-links[hidden] { display: none; }
+    .page-menu-link { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 7px; color: var(--leaf); font-size: 13px; text-decoration: none; }
+    .page-menu-link:hover, .page-menu-link.active { background: var(--leaf-light); }
+    .page-menu-icon { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid currentColor; border-radius: 6px; font: 500 10px var(--mono); }
+    @media (max-width: 760px) {
+      .topbar { padding: 14px 5vw; }
+      .nav { gap: 12px; font-size: 11px; }
+      .nav a:nth-child(2) { display: none; }
+      .hero, .section-heading, .sources { grid-template-columns: 1fr; gap: 32px; }
+      .hero { padding: 68px 0 60px; }
+      .hero-note { box-shadow: 7px 7px 0 var(--leaf-light); }
+      .stats { grid-template-columns: 1fr; }
+      .stat, .stat + .stat { padding: 18px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+      section { padding: 64px 0; }
+      .concepts, .action-grid, .callout { grid-template-columns: 1fr; }
+      .gallery { display: block; }
+      .figure { margin-bottom: 18px; }
+      .figure-full img { aspect-ratio: 4 / 3; }
+      .footer-inner { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-menu">
+    <button class="page-menu-toggle" type="button" aria-expanded="false" aria-controls="page-menu-links">
+      <span>Navigate</span><span class="page-menu-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <nav class="page-menu-links" id="page-menu-links" aria-label="Page navigation" hidden>
+      <a class="page-menu-link" href="index.html"><span class="page-menu-icon">01</span><span>Home</span></a>
+      <a class="page-menu-link active" href="about.html" aria-current="page"><span class="page-menu-icon">02</span><span>About</span></a>
+    </nav>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">R</span><span>FIELD NOTES / 01</span></a>
+    <nav class="nav" aria-label="Page navigation"><a href="#research">Research</a><a href="#atlas">Visual atlas</a><a href="#sources">Sources</a></nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Rice nutrition / India</p>
+          <h1>Reading the field through two elements.</h1>
+          <p class="hero-lede">A visual research brief on how nitrogen and iron shape rice growth, how their deficiencies appear in the plant, and where cultivation patterns add context.</p>
+        </div>
+        <aside class="hero-note">
+          <strong>The central question</strong>
+          <p>When a rice leaf changes colour, what does it tell us about the soil, the plant, and the region? Maps can narrow the search. Field validation completes it.</p>
+        </aside>
+      </section>
+
+      <div class="stats" aria-label="Research at a glance">
+        <div class="stat"><span class="stat-value">44M+</span><span class="stat-label">hectares under rice cultivation in India</span></div>
+        <div class="stat"><span class="stat-value">17 kg</span><span class="stat-label">nitrogen uptake associated with one tonne of rice grain</span></div>
+        <div class="stat"><span class="stat-value">2 signals</span><span class="stat-label">older-leaf yellowing for N; young-leaf chlorosis for Fe</span></div>
+      </div>
+
+      <section id="research">
+        <div class="section-heading">
+          <div><p class="kicker">01 / The essentials</p><h2>Two nutrients, different stories.</h2></div>
+          <p class="section-intro">Nitrogen is needed in large quantities for vegetative growth, tillering, chlorophyll, and yield formation. Iron is needed in smaller quantities, but it is crucial for chlorophyll synthesis, photosynthetic and respiratory electron transport, and enzyme function.</p>
+        </div>
+        <div class="concepts">
+          <article class="concept">
+            <h3>Nitrogen / N</h3>
+            <p>A macronutrient that builds the machinery of growth and yield. Adequate nitrogen expands the canopy and supports the shoots that become panicles.</p>
+            <ul><li>More leaves, leaf area, and tillers</li><li>Higher chlorophyll and photosynthetic capacity</li><li>Influences stem strength, lodging, and grain formation</li></ul>
+          </article>
+          <article class="concept">
+            <h3>Iron / Fe</h3>
+            <p>A micronutrient that keeps energy and pigment systems working. Because iron is relatively immobile in the plant, shortage appears first in new growth.</p>
+            <ul><li>Supports chlorophyll and electron transport</li><li>Stored safely by ferritin and moved by nicotianamine</li><li>Deficiency is common in alkaline, calcareous, or aerobic conditions</li></ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="atlas">
+        <div class="section-heading">
+          <div><p class="kicker">02 / Visual atlas</p><h2>Maps make the pattern visible.</h2></div>
+          <p class="section-intro">The supplied maps move from global soil nitrogen to India-wide nutrient patterns, then connect those patterns to rice-growing areas and variety recommendations. Select an image to inspect it at full size.</p>
+        </div>
+        <div class="gallery">
+          <figure class="figure figure-wide" data-full="2.jpeg"><img src="2.jpeg" alt="Map of state-wise soil nitrogen availability in India" loading="lazy" /><figcaption><strong>India / soil nitrogen availability</strong><span>State-level Soil Nutrient Index based on Soil Health Card data, 2023–24.</span></figcaption></figure>
+          <figure class="figure figure-tall" data-full="WhatsApp Image 2026-09-20 at 19.02.00.jpeg"><img src="WhatsApp Image 2026-09-20 at 19.02.00.jpeg" alt="Map of iron deficiency status in Indian soils" loading="lazy" /><figcaption><strong>India / iron deficiency</strong><span>Survey-based view of the percentage of soil samples deficient in iron.</span></figcaption></figure>
+          <figure class="figure figure-full" data-full="3.jpeg"><img src="3.jpeg" alt="Map of potential nitrogen and iron stress risk in rice-growing areas of India" loading="lazy" /><figcaption><strong>India / potential combined stress</strong><span>A screening overlay of soil nutrient availability and rice-growing area. It is not a measurement of confirmed plant stress.</span></figcaption></figure>
+          <figure class="figure figure-full" data-full="4.jpeg"><img src="4.jpeg" alt="Global map of total soil nitrogen availability" loading="lazy" /><figcaption><strong>Global / soil nitrogen availability</strong><span>SoilGrids visualization of total soil nitrogen across the world at 250 m resolution.</span></figcaption></figure>
+          <figure class="figure figure-half" data-full="5.jpeg"><img src="5.jpeg" alt="Chart showing ICAR-IIRR rice varieties and recommended states" loading="lazy" /><figcaption><strong>Varieties / recommended states</strong><span>ICAR-IIRR release information shows how varieties travel across state boundaries.</span></figcaption></figure>
+          <figure class="figure figure-half" data-full="6.jpeg"><img src="6.jpeg" alt="Chart showing major rice varieties by Indian state" loading="lazy" /><figcaption><strong>Varieties / state distribution</strong><span>Major rice varieties and the number of varieties represented by state.</span></figcaption></figure>
+        </div>
+      </section>
+
+      <section>
+        <div class="callout">
+          <h3>A map is a starting point, not a diagnosis.</h3>
+          <p>Soil nutrient availability does not equal plant nutrient status. pH, bicarbonate, water regime, cultivar, field management, and crop stage can change the outcome. Pair visual symptoms with soil tests and agronomic observation before applying corrective inputs.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <div><p class="kicker">03 / Field interpretation</p><h2>From signal to action.</h2></div>
+          <p class="section-intro">The reference compendium describes symptoms that can guide a first visual assessment. They are useful clues, but similar colour changes can have several causes.</p>
+        </div>
+        <div class="action-grid">
+          <article class="action"><span class="action-number">01 / LOOK</span><h3>Compare leaf age.</h3><p>Older leaves turning pale and narrow points toward nitrogen stress. Interveinal yellowing in the youngest leaves is more characteristic of iron deficiency.</p></article>
+          <article class="action"><span class="action-number">02 / CHECK</span><h3>Read the field context.</h3><p>Consider soil reaction, drainage, aeration, cultivar, season, and recent fertilizer history. A regional risk map cannot replace these observations.</p></article>
+          <article class="action"><span class="action-number">03 / VERIFY</span><h3>Test before treating.</h3><p>Use soil or plant diagnostics, then choose a locally appropriate intervention. Variety choice and nutrient response both vary by district and management system.</p></article>
+        </div>
+      </section>
+
+      <div class="sources" id="sources">
+        <div><p class="kicker">Research record</p><h2>Built from the supplied compendium and visual sources.</h2></div>
+        <ul class="source-list">
+          <li><a href="Nitrogen_Iron_in_Rice_Reference%201.docx" download>Download the full Word reference</a><br />Role of Nitrogen and Iron in Rice (Oryza sativa L.)</li>
+          <li>Primary datasets named in the visuals include Soil Health Card data, SoilGrids 2.0, ICAR-IISS / AICRP surveys, and ICAR-IIRR variety information.</li>
+          <li>Literature themes include nitrogen-use efficiency, iron transport, deficiency morphology, chlorophyll response, and rice cultivation in India.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer><div class="footer-inner"><span>FIELD NOTES / RICE NUTRITION</span><span>Research overview · prepared from supplied materials</span></div></footer>
+  <div class="modal" id="image-modal" role="dialog" aria-modal="true" aria-label="Expanded research image"><button id="close-modal" type="button">CLOSE</button><img id="modal-image" src="" alt="" /></div>
+  <script>
+    const modal = document.getElementById('image-modal');
+    const modalImage = document.getElementById('modal-image');
+    const closeModal = () => { modal.classList.remove('open'); modalImage.src = ''; };
+    document.querySelectorAll('.figure').forEach((figure) => figure.addEventListener('click', () => {
+      modalImage.src = figure.dataset.full;
+      modalImage.alt = figure.querySelector('img').alt;
+      modal.classList.add('open');
+    }));
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+
+    const pageMenu = document.querySelector('.page-menu');
+    const pageMenuToggle = document.querySelector('.page-menu-toggle');
+    const pageMenuLinks = document.getElementById('page-menu-links');
+    const closePageMenu = () => {
+      pageMenuToggle.setAttribute('aria-expanded', 'false');
+      pageMenuLinks.hidden = true;
+    };
+    pageMenuToggle.addEventListener('click', () => {
+      const isOpen = pageMenuToggle.getAttribute('aria-expanded') === 'true';
+      pageMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+      pageMenuLinks.hidden = isOpen;
+    });
+    pageMenuLinks.addEventListener('click', closePageMenu);
+    document.addEventListener('click', (event) => { if (!pageMenu.contains(event.target)) closePageMenu(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePageMenu(); });
+  </script>
+</body>
+</html>

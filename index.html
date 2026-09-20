@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ricnylzer — Rice Plant Disease Diagnosis</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Sora', 'sans-serif'],
+          serif: ['"Source Serif 4"', 'serif'],
+        },
+        colors: {
+          field: {
+            50:  '#f2f8f3',
+            100: '#e0f0e3',
+            200: '#c2e1c8',
+            300: '#94c99e',
+            400: '#5faa6e',
+            500: '#3d8f50',
+            600: '#2d7040',
+            700: '#245832',
+            800: '#1e4529',
+            900: '#193a22',
+          },
+          grain: {
+            50:  '#fdf8ef',
+            100: '#f9edcf',
+            200: '#f2d99b',
+            300: '#e9c060',
+            400: '#e0a830',
+            500: '#c98f1e',
+            600: '#a87218',
+          },
+          earth: {
+            100: '#f0ece4',
+            200: '#ddd5c7',
+            300: '#c4b9a7',
+            400: '#9e8f7c',
+          },
+          canvas: '#f7f5f0',
+        },
+        keyframes: {
+          'fade-up': {
+            '0%': { opacity: '0', transform: 'translateY(16px)' },
+            '100%': { opacity: '1', transform: 'translateY(0)' },
+          },
+          'scan': {
+            '0%': { transform: 'translateY(-100%)' },
+            '100%': { transform: 'translateY(400%)' },
+          },
+          'pulse-ring': {
+            '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+            '50%': { opacity: '1', transform: 'scale(1.05)' },
+          },
+        },
+        animation: {
+          'fade-up': 'fade-up 0.45s ease both',
+          'scan': 'scan 2s ease-in-out infinite',
+          'pulse-ring': 'pulse-ring 1.8s ease-in-out infinite',
+        },
+      }
+    }
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background-color: #f7f5f0; }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #c4b9a7; border-radius: 3px; }
+
+  /* Upload zone dashed border trick */
+  .upload-dash {
+    background-image: repeating-linear-gradient(
+      90deg, #94c99e 0, #94c99e 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      180deg, #94c99e 0, #94c99e 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      90deg, #94c99e 0, #94c99e 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      180deg, #94c99e 0, #94c99e 12px, transparent 12px, transparent 22px
+    );
+    background-size: 22px 2px, 2px 22px, 22px 2px, 2px 22px;
+    background-position: 0 0, 0 0, 0 100%, 100% 0;
+    background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  }
+  .upload-dash.drag-active {
+    background-image: repeating-linear-gradient(
+      90deg, #3d8f50 0, #3d8f50 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      180deg, #3d8f50 0, #3d8f50 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      90deg, #3d8f50 0, #3d8f50 12px, transparent 12px, transparent 22px
+    ), repeating-linear-gradient(
+      180deg, #3d8f50 0, #3d8f50 12px, transparent 12px, transparent 22px
+    );
+    background-size: 22px 2px, 2px 22px, 22px 2px, 2px 22px;
+    background-position: 0 0, 0 0, 0 100%, 100% 0;
+    background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
+  }
+
+  /* Severity bar fill animation */
+  .severity-fill { transition: width 1.2s cubic-bezier(.16,1,.3,1); }
+
+  /* Scan line overlay */
+  .scan-overlay { pointer-events: none; overflow: hidden; }
+  .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(61,143,80,0.7), transparent);
+    box-shadow: 0 0 16px 4px rgba(61,143,80,0.35);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  /* Focus ring override for brand */
+  *:focus-visible { outline: 2px solid #3d8f50; outline-offset: 3px; }
+
+  .page-menu { position: fixed; top: 18px; left: 18px; z-index: 50; color: #f2f8f3; }
+  .page-menu-toggle { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #5faa6e; border-radius: 10px; background: #193a22; color: #fff; cursor: pointer; font: 600 12px Sora, sans-serif; box-shadow: 0 8px 18px rgba(25, 58, 34, .18); }
+  .page-menu-toggle:hover, .page-menu-toggle[aria-expanded="true"] { background: #2d7040; }
+  .page-menu-chevron { font-size: 13px; transition: transform .2s; }
+  .page-menu-toggle[aria-expanded="true"] .page-menu-chevron { transform: rotate(180deg); }
+  .page-menu-links { min-width: 185px; margin-top: 8px; padding: 7px; border: 1px solid #c2e1c8; border-radius: 10px; background: #fff; box-shadow: 0 12px 28px rgba(25, 58, 34, .18); }
+  .page-menu-links[hidden] { display: none; }
+  .page-menu-link { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 7px; color: #245832; font-size: 13px; text-decoration: none; }
+  .page-menu-link:hover, .page-menu-link.active { background: #e0f0e3; }
+  .page-menu-icon { display: grid; place-items: center; width: 23px; height: 23px; border: 1px solid currentColor; border-radius: 6px; font: 600 10px Georgia, serif; }
+</style>
+</head>
+<body class="font-sans text-field-900 min-h-screen flex flex-col">
+
+<div class="page-menu">
+  <button class="page-menu-toggle" type="button" aria-expanded="false" aria-controls="page-menu-links">
+    <span>Navigate</span><span class="page-menu-chevron" aria-hidden="true">⌄</span>
+  </button>
+  <nav class="page-menu-links" id="page-menu-links" aria-label="Page navigation" hidden>
+    <a class="page-menu-link active" href="index.html" aria-current="page"><span class="page-menu-icon">01</span><span>Home</span></a>
+    <a class="page-menu-link" href="about.html"><span class="page-menu-icon">02</span><span>About</span></a>
+  </nav>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="bg-field-800 text-white sticky top-0 z-40 shadow-md">
+  <div class="max-w-5xl mx-auto px-5 py-3.5 flex items-center gap-3">
+    <!-- Logo mark -->
+    <div class="flex items-center gap-2.5 flex-shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-field-500 flex items-center justify-center shadow-inner">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M9 2C9 2 5 5 5 10C5 14 9 16 9 16C9 16 13 14 13 10C13 5 9 2 9 2Z" fill="#c2e1c8" stroke="#f2f8f3" stroke-width="0.5"/>
+          <path d="M9 2V16" stroke="#1e4529" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="6.5" cy="8.5" r="1.5" fill="#e9c060"/>
+          <circle cx="11.5" cy="11" r="1.5" fill="#e9c060"/>
+        </svg>
+      </div>
+      <span class="font-serif font-semibold text-lg tracking-tight">RiceDoc</span>
+    </div>
+    <div class="w-px h-5 bg-field-600 mx-1"></div>
+    <p class="text-field-200 text-sm hidden sm:block">Rice plant health analysis</p>
+    <div class="ml-auto flex items-center gap-2">
+      <span class="text-xs text-field-300 bg-field-700 px-2.5 py-1 rounded-full">Demo</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════ -->
+<main class="flex-1 max-w-3xl mx-auto w-full px-4 py-10 sm:py-14">
+
+  <!-- Page headline -->
+  <div class="text-center mb-10">
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-field-800 leading-tight mb-3">
+      Diagnose your rice plant
+    </h1>
+    <p class="text-earth-400 text-base max-w-md mx-auto leading-relaxed">
+      Upload a photo of a leaf, stem, or the whole plant. The system scans for diseases, pests, and deficiencies — then tells you what to do.
+    </p>
+  </div>
+
+  <!-- ── UPLOAD CARD ── -->
+  <section id="upload-section" aria-label="Image upload">
+    <div class="bg-white rounded-2xl shadow-sm border border-earth-200 overflow-hidden">
+
+      <!-- Drop zone -->
+      <div
+        id="drop-zone"
+        class="upload-dash relative m-5 rounded-xl transition-colors duration-200"
+        role="button"
+        tabindex="0"
+        aria-label="Upload rice plant image. Click or drag and drop."
+      >
+        <input
+          type="file"
+          id="file-input"
+          accept="image/*"
+          class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+          aria-label="Choose image file"
+        />
+
+        <!-- Empty state -->
+        <div id="empty-state" class="flex flex-col items-center justify-center py-14 px-6 text-center">
+          <div class="w-16 h-16 rounded-full bg-field-50 border-2 border-field-200 flex items-center justify-center mb-5">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="3" y="7" width="22" height="16" rx="2.5" stroke="#5faa6e" stroke-width="1.8"/>
+              <circle cx="10" cy="13" r="2.5" stroke="#5faa6e" stroke-width="1.5"/>
+              <path d="M3 19L9 14L13 17.5L18 12L25 19" stroke="#5faa6e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M19 3V9M16 6H22" stroke="#e9c060" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="font-semibold text-field-700 text-base mb-1">Drop your photo here</p>
+          <p class="text-earth-400 text-sm mb-4">or click to browse your files</p>
+          <span class="inline-block text-xs text-earth-300 bg-earth-100 px-3 py-1 rounded-full">JPG · PNG · WEBP · up to 20 MB</span>
+        </div>
+
+        <!-- Preview state (hidden initially) -->
+        <div id="preview-state" class="hidden relative">
+          <div class="relative aspect-video bg-field-900 rounded-xl overflow-hidden scan-overlay" id="preview-container">
+            <img
+              id="preview-img"
+              src=""
+              alt="Uploaded rice plant photo"
+              class="w-full h-full object-contain"
+            />
+            <!-- Scan line (shown during analysis) -->
+            <div id="scan-anim" class="hidden absolute inset-0">
+              <div class="scan-line animate-scan"></div>
+              <div class="absolute inset-0 bg-field-900/20"></div>
+            </div>
+          </div>
+          <button
+            id="remove-btn"
+            class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 hover:bg-red-600/80 text-white flex items-center justify-center transition-colors backdrop-blur-sm"
+            aria-label="Remove image"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M2 2L12 12M12 2L2 12" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="px-4 pb-1 pt-3">
+            <p id="file-name-display" class="text-xs text-earth-400 truncate"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action bar -->
+      <div class="px-5 pb-5 flex items-center gap-3">
+        <button
+          id="analyze-btn"
+          disabled
+          class="flex-1 sm:flex-none px-7 py-2.5 rounded-xl font-semibold text-sm bg-field-500 text-white hover:bg-field-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 active:scale-[.98] shadow-sm"
+          aria-label="Analyze plant image"
+        >
+          <span id="analyze-btn-text" class="flex items-center justify-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5.5 8.5L7 10L10.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Analyze Plant
+          </span>
+        </button>
+        <p id="upload-hint" class="text-xs text-earth-300 leading-snug hidden sm:block">
+          Works best with clear, well-lit close-ups of affected areas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LOADING STATE ── -->
+  <section id="loading-section" class="hidden mt-8" aria-live="polite" aria-label="Analysis in progress">
+    <div class="bg-white rounded-2xl shadow-sm border border-earth-200 p-8">
+      <div class="flex flex-col items-center text-center gap-4">
+        <!-- Animated ring -->
+        <div class="relative w-16 h-16">
+          <div class="absolute inset-0 rounded-full border-4 border-field-100"></div>
+          <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-field-500 animate-spin"></div>
+          <div class="absolute inset-2 rounded-full bg-field-50 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M9 2C9 2 5 5 5 10C5 14 9 16 9 16C9 16 13 14 13 10C13 5 9 2 9 2Z" fill="#c2e1c8"/>
+              <path d="M9 2V16" stroke="#2d7040" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <p class="font-semibold text-field-700 text-base" id="loading-msg">Scanning the image…</p>
+          <p class="text-earth-400 text-sm mt-1">Checking for diseases, pests, and deficiencies</p>
+        </div>
+        <!-- Skeleton bars -->
+        <div class="w-full mt-2 space-y-2.5">
+          <div class="h-3 bg-earth-100 rounded-full animate-pulse w-3/4 mx-auto"></div>
+          <div class="h-3 bg-earth-100 rounded-full animate-pulse w-1/2 mx-auto"></div>
+          <div class="h-3 bg-earth-100 rounded-full animate-pulse w-5/6 mx-auto"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── RESULTS SECTION ── -->
+  <section id="results-section" class="hidden mt-8 animate-fade-up" aria-label="Diagnosis results" aria-live="polite">
+
+    <!-- Summary bar -->
+    <div class="bg-field-800 text-white rounded-2xl px-6 py-5 mb-4 flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="flex-1">
+        <p class="text-field-200 text-xs font-medium mb-0.5">Diagnosis complete</p>
+        <h2 class="font-serif text-xl font-semibold" id="result-headline">3 issues detected</h2>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-center">
+          <p class="text-xs text-field-300 mb-0.5">Overall condition</p>
+          <span id="overall-badge" class="inline-block px-3 py-1 rounded-full text-sm font-semibold bg-amber-400 text-amber-900">Moderate</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Problem cards -->
+    <div id="problem-cards" class="space-y-3 mb-4"></div>
+
+    <!-- Recommended actions -->
+    <div class="bg-white rounded-2xl shadow-sm border border-earth-200 overflow-hidden mb-4">
+      <div class="px-6 py-4 border-b border-earth-100 flex items-center gap-2.5">
+        <div class="w-6 h-6 rounded-md bg-grain-100 flex items-center justify-center flex-shrink-0">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <path d="M2 6.5H11M6.5 2L11 6.5L6.5 11" stroke="#a87218" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-semibold text-field-800 text-sm">Recommended actions</h3>
+      </div>
+      <ul id="actions-list" class="divide-y divide-earth-100" role="list"></ul>
+    </div>
+
+    <!-- Reset button -->
+    <div class="text-center mt-6">
+      <button
+        id="reset-btn"
+        class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl border-2 border-field-300 text-field-600 font-semibold text-sm hover:border-field-500 hover:text-field-700 hover:bg-field-50 transition-all duration-150 active:scale-[.98]"
+        aria-label="Upload another image and start over"
+      >
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+          <path d="M2 7.5C2 4.46 4.46 2 7.5 2C9.5 2 11.25 3.05 12.2 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M13 7.5C13 10.54 10.54 13 7.5 13C5.5 13 3.75 11.95 2.8 10.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M12 2L12.2 4.6L9.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 13L2.8 10.4L5.2 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Analyze another image
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer class="border-t border-earth-200 bg-white mt-auto">
+  <div class="max-w-5xl mx-auto px-5 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <p class="text-xs text-earth-400 text-center sm:text-left max-w-lg leading-relaxed">
+      <strong class="text-earth-300 font-medium">For demonstration only.</strong> Results are simulated and do not constitute professional agricultural advice. Consult a certified agronomist or plant pathologist for confirmed diagnoses.
+    </p>
+    <p class="text-xs text-earth-300 flex-shrink-0">Ricenlyzer © 2025</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ─── Mock data ────────────────────────────────────────────────
+const MOCK_RESULTS = [
+  {
+    overall: { label: 'Moderate', color: 'bg-amber-400 text-amber-900' },
+    headline: '2 problems detected',
+    problems: [
+      {
+        name: 'Rice Blast',
+        pathogen: 'Magnaporthe oryzae',
+        description: 'Diamond-shaped lesions with gray centers and brown borders visible on upper leaf surfaces. Characteristic elongated spots suggest early to mid-stage foliar blast.',
+        severity: 'Moderate',
+        severityPct: 55,
+        severityColor: 'bg-amber-400',
+        icon: '🍂',
+      },
+      {
+        name: 'Nitrogen Deficiency',
+        pathogen: 'Nutritional disorder',
+        description: 'Yellowing (chlorosis) spreading from older leaves upward, with pale green coloration on newer growth. Stunted tillering is consistent with low nitrogen availability.',
+        severity: 'Mild',
+        severityPct: 30,
+        severityColor: 'bg-green-400',
+        icon: '🌿',
+      },
+    ],
+    actions: [
+      { priority: 'Urgent', text: 'Apply a systemic fungicide (tricyclazole or isoprothiolane) at the recommended rate within 48 hours to halt blast spread.' },
+      { priority: 'Urgent', text: 'Top-dress with urea (45 kg/ha) to correct nitrogen deficiency. Split application over two weeks for best uptake.' },
+      { priority: 'Soon', text: 'Improve field drainage to reduce leaf wetness — blast thrives in humid, poorly drained conditions.' },
+      { priority: 'Soon', text: 'Remove and destroy infected plant debris from the field perimeter to reduce inoculum load.' },
+      { priority: 'Monitor', text: 'Scout fields every 3–4 days. If blast spreads to panicles, apply a second fungicide spray at heading.' },
+    ],
+  },
+  {
+    overall: { label: 'Severe', color: 'bg-red-500 text-white' },
+    headline: '3 issues detected',
+    problems: [
+      {
+        name: 'Bacterial Leaf Blight',
+        pathogen: 'Xanthomonas oryzae pv. oryzae',
+        description: 'Water-soaked lesions along leaf margins turning straw-yellow and progressing inward. Yellowing extends more than 50% of the leaf blade on several tillers — indicative of a severe infection.',
+        severity: 'Severe',
+        severityPct: 82,
+        severityColor: 'bg-red-500',
+        icon: '🦠',
+      },
+      {
+        name: 'Brown Spot',
+        pathogen: 'Bipolaris oryzae',
+        description: 'Numerous small circular to oval spots with brown margins and pale brown to gray centers. Heavy spotting on lower canopy leaves suggests a secondary infection taking advantage of stressed plant tissue.',
+        severity: 'Moderate',
+        severityPct: 50,
+        severityColor: 'bg-amber-400',
+        icon: '🔴',
+      },
+      {
+        name: 'Iron Toxicity',
+        pathogen: 'Abiotic stress',
+        description: 'Bronzing and reddish-brown discoloration starting from leaf tips on lower leaves. Symptom pattern is consistent with excess ferrous iron uptake, common in poorly drained, waterlogged soils.',
+        severity: 'Mild',
+        severityPct: 25,
+        severityColor: 'bg-green-400',
+        icon: '⚗️',
+      },
+    ],
+    actions: [
+      { priority: 'Urgent', text: 'Drain the field immediately and allow soil to dry for 5–7 days. This is the single most effective intervention for iron toxicity and BLB.' },
+      { priority: 'Urgent', text: 'There are no curative bactericides for BLB — focus on containment. Apply copper-based bactericide as a protectant on healthy tissue.' },
+      { priority: 'Urgent', text: 'Apply potassium silicate (K₂SiO₃) as foliar spray to strengthen cell walls against bacterial penetration.' },
+      { priority: 'Soon', text: 'For brown spot, apply propiconazole or mancozeb fungicide. Brown spot is often secondary to stress, so correcting iron toxicity should reduce pressure.' },
+      { priority: 'Monitor', text: 'Check nearby plots — BLB spreads rapidly through irrigation water. Alert neighboring farmers and avoid cross-contaminating water channels.' },
+    ],
+  },
+  {
+    overall: { label: 'Healthy', color: 'bg-field-400 text-white' },
+    headline: 'Plant looks healthy',
+    problems: [
+      {
+        name: 'No diseases detected',
+        pathogen: 'All clear',
+        description: 'Leaf color, shape, and surface texture appear normal. No lesions, discoloration, or pest damage observed. The plant shows good tillering and vigorous growth.',
+        severity: 'None',
+        severityPct: 5,
+        severityColor: 'bg-field-400',
+        icon: '✅',
+      },
+    ],
+    actions: [
+      { priority: 'Routine', text: 'Continue current nutrition program. Maintain balanced N-P-K fertilization appropriate for growth stage.' },
+      { priority: 'Routine', text: 'Scout the field weekly, especially after rain events or periods of high humidity when blast and blight risk increases.' },
+      { priority: 'Routine', text: 'Keep field bunds and irrigation channels clear of weed hosts that can harbor insect vectors.' },
+    ],
+  },
+];
+
+const LOADING_MESSAGES = [
+  'Scanning the image…',
+  'Identifying lesion patterns…',
+  'Checking for fungal signatures…',
+  'Cross-referencing disease database…',
+  'Preparing your report…',
+];
+
+// ─── DOM refs ─────────────────────────────────────────────────
+const dropZone        = document.getElementById('drop-zone');
+const fileInput       = document.getElementById('file-input');
+const emptyState      = document.getElementById('empty-state');
+const previewState    = document.getElementById('preview-state');
+const previewImg      = document.getElementById('preview-img');
+const previewContainer= document.getElementById('preview-container');
+const fileNameDisplay = document.getElementById('file-name-display');
+const removeBtn       = document.getElementById('remove-btn');
+const analyzeBtn      = document.getElementById('analyze-btn');
+const analyzeBtnText  = document.getElementById('analyze-btn-text');
+const uploadSection   = document.getElementById('upload-section');
+const loadingSection  = document.getElementById('loading-section');
+const loadingMsg      = document.getElementById('loading-msg');
+const resultsSection  = document.getElementById('results-section');
+const resultHeadline  = document.getElementById('result-headline');
+const overallBadge    = document.getElementById('overall-badge');
+const problemCards    = document.getElementById('problem-cards');
+const actionsList     = document.getElementById('actions-list');
+const resetBtn        = document.getElementById('reset-btn');
+const scanAnim        = document.getElementById('scan-anim');
+
+// ─── State ────────────────────────────────────────────────────
+let hasFile = false;
+
+// ─── File handling ────────────────────────────────────────────
+function handleFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file);
+  previewImg.src = url;
+  fileNameDisplay.textContent = file.name;
+  emptyState.classList.add('hidden');
+  previewState.classList.remove('hidden');
+  analyzeBtn.disabled = false;
+  hasFile = true;
+}
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  dropZone.classList.add('drag-active', 'bg-field-50');
+});
+
+dropZone.addEventListener('dragleave', () => {
+  dropZone.classList.remove('drag-active', 'bg-field-50');
+});
+
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-active', 'bg-field-50');
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+dropZone.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+
+removeBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  resetUpload();
+});
+
+function resetUpload() {
+  previewImg.src = '';
+  fileInput.value = '';
+  emptyState.classList.remove('hidden');
+  previewState.classList.add('hidden');
+  analyzeBtn.disabled = true;
+  hasFile = false;
+}
+
+// ─── Analysis flow ────────────────────────────────────────────
+analyzeBtn.addEventListener('click', startAnalysis);
+
+function startAnalysis() {
+  if (!hasFile) return;
+
+  // Show loading
+  scanAnim.classList.remove('hidden');
+  analyzeBtn.disabled = true;
+  loadingSection.classList.remove('hidden');
+  resultsSection.classList.add('hidden');
+
+  // Cycle loading messages
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % LOADING_MESSAGES.length;
+    loadingMsg.textContent = LOADING_MESSAGES[msgIdx];
+  }, 600);
+
+  // Simulate delay: 2.2–3s
+  const delay = 2200 + Math.random() * 800;
+
+  setTimeout(() => {
+    clearInterval(msgInterval);
+    scanAnim.classList.add('hidden');
+    loadingSection.classList.add('hidden');
+
+    // Pick a random result set
+    const result = MOCK_RESULTS[Math.floor(Math.random() * MOCK_RESULTS.length)];
+    renderResults(result);
+
+    resultsSection.classList.remove('hidden');
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, delay);
+}
+
+// ─── Render results ───────────────────────────────────────────
+function severityLabel(sev) {
+  const map = {
+    'None':     { bg: 'bg-field-100', text: 'text-field-700', dot: 'bg-field-400' },
+    'Mild':     { bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-400' },
+    'Moderate': { bg: 'bg-amber-100', text: 'text-amber-700', dot: 'bg-amber-400' },
+    'Severe':   { bg: 'bg-red-100',   text: 'text-red-700',   dot: 'bg-red-400'   },
+  };
+  return map[sev] || map['Moderate'];
+}
+
+function priorityStyle(p) {
+  if (p === 'Urgent')  return { dot: 'bg-red-400', text: 'text-red-600 font-semibold' };
+  if (p === 'Soon')    return { dot: 'bg-amber-400', text: 'text-amber-700 font-medium' };
+  return { dot: 'bg-field-400', text: 'text-field-600 font-medium' };
+}
+
+function renderResults(data) {
+  // Headline + overall badge
+  resultHeadline.textContent = data.headline;
+  overallBadge.textContent = data.overall.label;
+  overallBadge.className = `inline-block px-3 py-1 rounded-full text-sm font-semibold ${data.overall.color}`;
+
+  // Problem cards
+  problemCards.innerHTML = '';
+  data.problems.forEach((p, i) => {
+    const sev = severityLabel(p.severity);
+    const card = document.createElement('div');
+    card.className = 'bg-white rounded-2xl shadow-sm border border-earth-200 overflow-hidden';
+    card.style.animationDelay = `${i * 80}ms`;
+    card.innerHTML = `
+      <div class="px-5 pt-5 pb-4">
+        <div class="flex items-start gap-3 mb-3">
+          <span class="text-2xl leading-none mt-0.5" aria-hidden="true">${p.icon}</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <h3 class="font-semibold text-field-800 text-base leading-tight">${p.name}</h3>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${sev.bg} ${sev.text}">
+                <span class="w-1.5 h-1.5 rounded-full ${sev.dot}" aria-hidden="true"></span>
+                ${p.severity}
+              </span>
+            </div>
+            <p class="text-xs text-earth-400 italic">${p.pathogen}</p>
+          </div>
+        </div>
+        <p class="text-sm text-earth-400 leading-relaxed mb-4">${p.description}</p>
+        <!-- Severity bar -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-xs text-earth-300">Severity level</span>
+            <span class="text-xs font-medium text-earth-400">${p.severityPct}%</span>
+          </div>
+          <div class="h-1.5 bg-earth-100 rounded-full overflow-hidden">
+            <div
+              class="severity-fill h-full rounded-full ${p.severityColor}"
+              style="width: 0%"
+              data-target="${p.severityPct}"
+              role="progressbar"
+              aria-valuenow="${p.severityPct}"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Severity ${p.severityPct}%"
+            ></div>
+          </div>
+        </div>
+      </div>
+    `;
+    problemCards.appendChild(card);
+  });
+
+  // Animate severity bars after a tick
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.severity-fill').forEach(bar => {
+        bar.style.width = bar.dataset.target + '%';
+      });
+    });
+  });
+
+  // Actions
+  actionsList.innerHTML = '';
+  data.actions.forEach((a, i) => {
+    const ps = priorityStyle(a.priority);
+    const li = document.createElement('li');
+    li.className = 'flex items-start gap-3 px-5 py-3.5';
+    li.innerHTML = `
+      <span class="mt-1.5 w-2 h-2 rounded-full ${ps.dot} flex-shrink-0" aria-hidden="true"></span>
+      <div class="flex-1 min-w-0">
+        <span class="text-xs ${ps.text} mr-2">${a.priority}</span>
+        <span class="text-sm text-earth-400 leading-relaxed">${a.text}</span>
+      </div>
+    `;
+    actionsList.appendChild(li);
+  });
+}
+
+// ─── Reset ────────────────────────────────────────────────────
+resetBtn.addEventListener('click', () => {
+  resultsSection.classList.add('hidden');
+  resetUpload();
+  uploadSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Page navigation dropdown
+const pageMenu = document.querySelector('.page-menu');
+const pageMenuToggle = document.querySelector('.page-menu-toggle');
+const pageMenuLinks = document.getElementById('page-menu-links');
+
+function closePageMenu() {
+  pageMenuToggle.setAttribute('aria-expanded', 'false');
+  pageMenuLinks.hidden = true;
+}
+
+pageMenuToggle.addEventListener('click', () => {
+  const isOpen = pageMenuToggle.getAttribute('aria-expanded') === 'true';
+  pageMenuToggle.setAttribute('aria-expanded', String(!isOpen));
+  pageMenuLinks.hidden = isOpen;
+});
+
+pageMenuLinks.addEventListener('click', closePageMenu);
+document.addEventListener('click', event => {
+  if (!pageMenu.contains(event.target)) closePageMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closePageMenu();
+});
+</script>
+</body>
+</html>
