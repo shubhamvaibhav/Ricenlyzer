@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.venv/
+.uv-cache/
+.codex/python/
+.codex/uv-cache/
+data/
+model/best.onnx
+model/best.pt
+__pycache__/
+*.py[cod]

@@ -1,0 +1,1 @@
+Place the trained ONNX artifact here as `best.onnx`. This binary is intentionally not fabricated or committed; generate it with `scripts/train.py` in an environment with dataset access and PyTorch/torchvision/onnx installed.
