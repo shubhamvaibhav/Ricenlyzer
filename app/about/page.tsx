@@ -5,7 +5,7 @@ export default function About() {
     <>
       <header className="wrap nav">
         <Link className="brand" href="/">rice<span>nlyzer</span><em>®</em></Link>
-        <nav className="navlinks"><Link href="/">Home</Link><a className="btn" href="/#analyze">Analyze a plant ↗</a></nav>
+        <nav className="navlinks"><Link href="/">Home</Link><Link href="/research">Research & data</Link><a className="btn" href="/#analyze">Analyze a plant ↗</a></nav>
       </header>
       <main className="wrap section" style={{ maxWidth: 850 }}>
         <div className="eyebrow">About Ricenlyzer</div>
