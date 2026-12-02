@@ -1,6 +1,6 @@
 # Ricenlyzer
 
-Rice crop image screening website built with Next.js 14 App Router, TypeScript, Tailwind CSS, and ONNX Runtime Node. It accepts JPG/PNG/WebP images up to 8 MB and runs inference on the server when a trained `model/best.onnx` file is installed.
+Rice crop image screening website built with Next.js 14 App Router, TypeScript, Tailwind CSS, and ONNX Runtime Node. It accepts JPG/PNG/WebP images up to 4 MB and runs inference on the server when a trained `model/best.onnx` file is installed.
 
 ## Local development
 

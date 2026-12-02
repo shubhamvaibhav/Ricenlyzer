@@ -10,6 +10,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms, models
+from torchvision.transforms import InterpolationMode
 from sklearn.metrics import f1_score, classification_report, confusion_matrix
 from scipy.optimize import minimize_scalar
 
@@ -19,7 +20,7 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--data',default='data/rice');p.add_argument('--epochs',type=int,default=20);p.add_argument('--min-epochs',type=int,default=15);p.add_argument('--batch-size',type=int,default=32);p.add_argument('--patience',type=int,default=5);p.add_argument('--seed',type=int,default=42);a=p.parse_args();root=Path(a.data)
  random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed)
  aug=transforms.Compose([transforms.RandomResizedCrop(224,scale=(.65,1)),transforms.RandomHorizontalFlip(),transforms.RandomVerticalFlip(),transforms.ColorJitter(.25,.25,.2,.05),transforms.RandomRotation(25),transforms.RandomAffine(0,translate=(.08,.08),shear=8),transforms.ToTensor(),transforms.Normalize(MEAN,STD)])
- plain=transforms.Compose([transforms.Resize(256),transforms.CenterCrop(224),transforms.ToTensor(),transforms.Normalize(MEAN,STD)])
+ plain=transforms.Compose([transforms.Resize(256,interpolation=InterpolationMode.BICUBIC),transforms.CenterCrop(224),transforms.ToTensor(),transforms.Normalize(MEAN,STD)])
  sets={s:datasets.ImageFolder(root/s,transform=(aug if s=='train' else plain)) for s in ('train','validation','test')}
  for split,ds in sets.items():
   if set(ds.classes)!=set(CLASSES): raise ValueError(f'{split} class folders must exactly match class_names.json; got {ds.classes}')

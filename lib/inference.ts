@@ -47,7 +47,7 @@ async function preprocess(input: Buffer) {
   const top = Math.floor((height - 224) / 2);
   return sharp(input, { limitInputPixels: 25_000_000 })
     .rotate()
-    .resize(width, height, { fit: 'fill', kernel: 'linear' })
+    .resize(width, height, { fit: 'fill', kernel: 'cubic' })
     .extract({ left, top, width: 224, height: 224 })
     .removeAlpha()
     .toColourspace('srgb')
@@ -78,7 +78,7 @@ export async function analyzeImage(input: Buffer) {
   const inputName = session.inputNames[0];
   const outputs = await session.run({ [inputName]: new Tensor('float32', chw, [1, 3, 224, 224]) });
   const logits = outputs[session.outputNames[0]]?.data;
-  if (!logits || logits.length !== classes.length) {
+  if (!(logits instanceof Float32Array) || logits.length !== classes.length) {
     throw new Error('The model output does not match the configured 21 classes.');
   }
 

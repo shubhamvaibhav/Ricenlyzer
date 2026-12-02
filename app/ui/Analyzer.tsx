@@ -12,7 +12,7 @@ type Result = {
   sourceLabel?: string;
 };
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function Analyzer() {
@@ -55,7 +55,7 @@ export default function Analyzer() {
     }
     if (next.size > MAX_BYTES) {
       setFile(null);
-      setError('Image must be smaller than 8 MB.');
+      setError('Image must be smaller than 4 MB.');
       return;
     }
     setFile(next);
@@ -101,7 +101,7 @@ export default function Analyzer() {
           <div>
             <div style={{ fontSize: 38 }} aria-hidden="true">＋</div>
             <b>Drop your image here</b>
-            <p className="muted">or click to browse · JPG, PNG, WebP · up to 8 MB</p>
+            <p className="muted">or click to browse · JPG, PNG, WebP · up to 4 MB</p>
           </div>
         )}
         <input
