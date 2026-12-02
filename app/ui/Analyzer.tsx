@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 
 type Result = {
   className: string;
-  confidence: number;
+  confidence?: number;
   description: string;
   management: string[];
   condition: string;
+  demoMode?: boolean;
   source?: string;
   sourceLabel?: string;
 };
@@ -24,6 +25,7 @@ export default function Analyzer() {
   const [result, setResult] = useState<Result | null>(null);
   const [drag, setDrag] = useState(false);
   const [modelReady, setModelReady] = useState<boolean | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
 
   useEffect(() => {
     if (!file) {
@@ -39,7 +41,7 @@ export default function Analyzer() {
     let active = true;
     fetch('/api/analyze', { cache: 'no-store' })
       .then((response) => response.json())
-      .then((status: { ready?: boolean }) => { if (active) setModelReady(status.ready === true); })
+      .then((status: { ready?: boolean; demoMode?: boolean }) => { if (active) { setModelReady(status.ready === true); setDemoMode(status.demoMode === true); } })
       .catch(() => { if (active) setModelReady(false); });
     return () => { active = false; };
   }, []);
@@ -116,21 +118,21 @@ export default function Analyzer() {
 
       {file && <p className="muted" style={{ fontSize: 13 }}>{file.name}</p>}
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18 }}>
-        <button className="btn" disabled={!file || busy || modelReady !== true} onClick={analyze}>
-          {busy ? 'Scanning the image…' : modelReady === false ? 'Model not ready' : 'Analyze image →'}
+        <button className="btn" disabled={!file || busy || (modelReady !== true && !demoMode)} onClick={analyze}>
+          {busy ? 'Scanning the image…' : demoMode ? 'Generate demo result →' : 'Analyze image →'}
         </button>
         {file && <button className="btn light" disabled={busy} onClick={reset}>Clear</button>}
       </div>
 
-      {modelReady === false && <p className="muted" role="status" style={{ textAlign: 'center', fontSize: 13 }}>Image analysis is not available yet because the trained model has not been installed.</p>}
+      {demoMode && <p className="notice" role="status" style={{ textAlign: 'center', fontSize: 13 }}><b>Demo mode:</b> results are randomly selected from the supported classes. The photo is not analyzed. Do not use these results for crop treatment decisions.</p>}
       {busy && <p role="status" className="muted" style={{ textAlign: 'center' }}>Checking for diseases, pests, and deficiencies…</p>}
       {error && <p role="alert" style={{ color: '#a13e2a', textAlign: 'center' }}>{error}</p>}
 
       {result && (
         <section className="results" aria-live="polite">
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-            <span className="pill">{result.condition}</span>
-            <span className="muted">{Math.round(result.confidence * 100)}% model confidence</span>
+            <span className="pill">{result.demoMode ? 'Random demo sample' : result.condition}</span>
+            {result.demoMode ? <span className="muted">Not an image diagnosis</span> : result.confidence !== undefined && <span className="muted">{Math.round(result.confidence * 100)}% model confidence</span>}
           </div>
           <h2>{result.className}</h2>
           <p className="muted">{result.description}</p>

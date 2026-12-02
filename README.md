@@ -8,13 +8,13 @@ Rice crop image screening website built with Next.js 14 App Router, TypeScript, 
 2. Run `npm install` then `npm run dev`.
 3. Open `http://localhost:3000`.
 
-Without `model/best.onnx`, image uploads are validated and the API returns an explicit not-ready response. The repository does not ship fabricated model weights. The knowledge entries in `lib/knowledge.ts` link to class-matched IRRI Rice Knowledge Bank / Rice Doctor fact sheets when available; classes without a direct match use conservative scouting advice and link to the broader IRRI resource. Review all advice for the target region before public launch.
+Without `model/best.onnx`, the API returns a random demo class from the supported list. The UI labels every such result as a demo and states that the uploaded photo was not analyzed; never use demo output for crop decisions. Install trained model weights to switch automatically to image-based inference. The repository does not ship fabricated model weights. The knowledge entries in `lib/knowledge.ts` link to class-matched IRRI Rice Knowledge Bank / Rice Doctor fact sheets when available; classes without a direct match use conservative scouting advice and link to the broader IRRI resource. Review all advice for the target region before public launch.
 
 ## Dataset and training
 
 Install Python dependencies with `pip install -r scripts/requirements.txt`, then run `python scripts/prepare_dataset.py`. This downloads only the stratified `train`, `validation`, and `test` splits, checks exact label names, and exports to `data/rice/{train,validation,test}/<class name>/` while preserving the split. The training script checks that all 21 class folders are present, uses ImageNet EfficientNet-B0, class-weighted loss, strong augmentations, validation macro-F1 early stopping, and exports `model/best.onnx`.
 
-The source schema/labels may not exactly match the requested class names. The preparation script intentionally exports a manifest rather than guessing mappings. Map and verify every upstream label before preparing folders. Do not use an augmented external dataset in validation or test.
+The preparation script maps the source labels to the exact configured class names and fails on any unrecognized label instead of guessing. It also writes a manifest. Do not use an augmented external dataset in validation or test.
 
 ## API
 
